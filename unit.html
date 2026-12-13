@@ -56,6 +56,12 @@ $('lessons').innerHTML=U.lessons.map((l,i)=>`
   ${l.trap&&l.trap.length?`<div class="box trap"><h4>Watch out</h4><ul>${l.trap.map(t=>`<li>${t}</li>`).join('')}</ul></div>`:''}
   ${l.ex?`<div class="box ex"><h4>Worked example</h4><p>${l.ex.q}</p><ol>${l.ex.s.map(s=>`<li>${s}</li>`).join('')}</ol></div>`:''}
   ${l.link?`<a class="extra" href="${l.link[0]}">${l.link[1]}</a>`:''}
+  <details class="ask"><summary>Ask Claude about this lesson</summary>
+    <label for="ask${i}" class="mute" style="display:block;margin:8px 0 4px">What's confusing? Type the question in his own words.</label>
+    <textarea id="ask${i}" rows="3" placeholder="e.g. Why doesn't the normal force always equal mg?"></textarea>
+    <div class="row" style="margin-top:8px"><a class="btn main" href="https://claude.ai/new" target="_blank" rel="noopener" data-ask="${i}">Open in Claude</a><button class="btn" data-copy="${i}">Copy prompt</button><span class="mute" id="cp${i}" aria-live="polite"></span></div>
+    <p class="mute" style="font-size:14px;margin:8px 0 0">Opens a new chat on a parent's Claude account with this lesson already included. If the question box in Claude comes up empty, use Copy prompt and paste it in.</p>
+  </details>
   <label class="got"><input type="checkbox" data-l="${i}" ${done.includes(i)?'checked':''}> I can explain this to someone else</label>
 </article>`).join('');
 
@@ -65,9 +71,21 @@ $('lessons').addEventListener('change',e=>{
   store.set(kDone,done);
 });
 
+const strip=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent.replace(/\s+/g,' ').trim()};
+const lessonText=l=>[...l.plain.map(strip),l.pic?'Picture it: '+strip(l.pic):'',l.eq?'Key equations: '+l.eq.map(([e,d])=>strip(e)+' ('+strip(d)+')').join('; '):'',l.trap?'Watch out: '+l.trap.map(strip).join(' '):'',l.ex?'Worked example: '+strip(l.ex.q)+' '+l.ex.s.map(strip).join(' '):''].filter(Boolean).join('\n\n');
+const intro=`My son is in high school physics, and we're working through this together. He's on Unit ${n}: ${U.title}.`;
+const style=`Please explain at a high school level, in plain language with an everyday example, step by step. Check his understanding with a short question at the end. Use g = 9.8 m/s² unless the problem says otherwise.`;
+function lessonPrompt(i){const l=U.lessons[i],q=$('ask'+i).value.trim();return `${intro} Lesson: "${l.t}".\n\nHere's what the lesson says:\n${lessonText(l)}\n\nHis question: ${q||'(he\'ll type it here)'}\n\n${style}`}
+function questionPrompt(i){const q=Q[i],l=U.lessons[q.l];const opts=q.type==='mc'?'\nChoices: '+q.o.map(strip).join(' | '):'';return `${intro} He's stuck on this practice question from the lesson "${l.t}":\n\n${strip(q.q)}${opts}\n\nPlease don't give the final answer right away. Give one hint at a time and let him try each step, then confirm or correct his work. ${style}`}
+const cq=s=>'https://claude.ai/new?q='+encodeURIComponent(s.slice(0,12000));
+$('lessons').addEventListener('click',e=>{
+  const a=e.target.closest('[data-ask]');if(a){a.href=cq(lessonPrompt(+a.dataset.ask));return}
+  const b=e.target.closest('[data-copy]');if(b){const i=+b.dataset.copy;
+    navigator.clipboard.writeText(lessonPrompt(i)).then(()=>$('cp'+i).textContent='Copied.').catch(()=>{const t=$('ask'+i);t.value=lessonPrompt(i);t.select();$('cp'+i).textContent='Select all and copy from the box.'})}
+});
 const Q=U.test;
 function renderQs(){
-  $('qs').innerHTML=Q.map((q,i)=>`<div class="q" id="q${i}"><div class="qt">Question ${i+1} · Lesson ${q.l+1}: ${U.lessons[q.l].t}</div><p>${q.q}</p>${q.type==='mc'?`<div class="opts">${q.o.map((o,j)=>`<button data-q="${i}" data-o="${j}">${o}</button>`).join('')}</div>`:`<div class="row"><input id="in${i}" inputmode="decimal" aria-label="Answer for question ${i+1}" placeholder="Answer"><span>${q.u||''}</span><button class="btn main" data-chk="${i}">Check</button></div>`}<div class="fb" id="fb${i}" aria-live="polite"></div><div class="links"><button data-h="${i}">Show hint</button><button data-s="${i}">Show solution</button></div><div id="hx${i}"></div></div>`).join('');
+  $('qs').innerHTML=Q.map((q,i)=>`<div class="q" id="q${i}"><div class="qt">Question ${i+1} · Lesson ${q.l+1}: ${U.lessons[q.l].t}</div><p>${q.q}</p>${q.type==='mc'?`<div class="opts">${q.o.map((o,j)=>`<button data-q="${i}" data-o="${j}">${o}</button>`).join('')}</div>`:`<div class="row"><input id="in${i}" inputmode="decimal" aria-label="Answer for question ${i+1}" placeholder="Answer"><span>${q.u||''}</span><button class="btn main" data-chk="${i}">Check</button></div>`}<div class="fb" id="fb${i}" aria-live="polite"></div><div class="links"><button data-h="${i}">Show hint</button><button data-s="${i}">Show solution</button><a href="https://claude.ai/new" target="_blank" rel="noopener" data-askq="${i}" style="padding:8px 4px">Ask Claude</a></div><div id="hx${i}"></div></div>`).join('');
   Object.entries(res).forEach(([i,r])=>{if(Q[i])mark(+i,r.ok,r.val,true)});
   score();
 }
@@ -89,6 +107,7 @@ function score(){
   store.set(kRes,res);
 }
 $('qs').addEventListener('click',e=>{
+  const qa=e.target.closest('[data-askq]');if(qa){qa.href=cq(questionPrompt(+qa.dataset.askq));return}
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.q!==undefined){const i=+d.q,ok=+d.o===Q[i].a;if(!res[i]||!res[i].ok)res[i]={ok,val:d.o};mark(i,ok,d.o);score()}
   if(d.chk!==undefined){const i=+d.chk,raw=$('in'+i).value.trim().replace(/,/g,'').replace(/×\s*10\^?/,'e').replace(/x10\^?/i,'e'),val=parseFloat(raw);
