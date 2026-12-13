@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forces and friction</title>
+<meta name="claude:search" content="An interactive study page for high school physics on Newton's three laws of motion and friction. Students push a block with sliders for mass, applied force and friction coefficients and watch the free-body diagram and acceleration change, then read short concept notes and work through practice problems with hints and step-by-step solutions. Looks like a science lab poster with a deep blue band and white panels. Also a physics worksheet, study guide or homework helper.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f4f9,#070f26);--panel:light-dark(#fff,#0f1d42);--ink:light-dark(#111a33,#e8ecf7);--mute:light-dark(#55607a,#a3adc6);--line:light-dark(#d9deea,#253563);--band:#0b1f4b;--acc:#e0115f;--app:#1f6feb;--fric:#e0115f;--wt:#7a4cc2;--nrm:#12805c;--ok:light-dark(#0d7a4f,#4fd39b);--bad:light-dark(#c0123f,#ff6b93)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.1;margin:0 0 .5em}
+h2{font-size:clamp(26px,4vw,36px)}h3{font-size:20px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+section{padding:44px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+button,input,select{font:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.scroll{overflow-x:auto;display:flex;gap:8px;white-space:nowrap}.scroll a{flex:none}
+html{scroll-padding-top:20px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--band);color:#fff;padding:30px 0 28px}
+.top h1{font-size:clamp(34px,6vw,52px);font-weight:800;color:#fff}
+.top p{max-width:62ch;color:#c9d3ee;margin:0 0 14px}
+.nav a{color:#fff;text-decoration:none;border:1px solid #3b5596;border-radius:99px;padding:8px 14px;font-size:15px}
+.nav a:hover{background:#1a3470}
+</style>
+<header class="top">
+  <div class="wrap">
+    <h1>Forces &amp; friction</h1>
+    <p>Push the block, watch the forces, then test yourself. Everything here uses g = 9.8 m/s².</p>
+    <nav class="nav scroll" aria-label="Sections">
+      <a href="index.html">← Learning plan</a><a href="unit.html?u=2">Unit 2 lessons</a><a href="#lab">Force lab</a><a href="#laws">Newton's laws</a><a href="#friction">Friction</a><a href="#method">How to solve</a><a href="#practice">Practice</a>
+    </nav>
+  </div>
+</header>
+
+<style>
+#lab{background:var(--band);padding-top:0}
+.lab{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
+@media(max-width:820px){.lab{grid-template-columns:minmax(0,1fr)}}
+#sim{width:100%;height:300px;display:block;border-radius:10px;background:light-dark(#f6f8fd,#0a1633)}
+.status{font-family:"Red Hat Display";font-weight:700;font-size:20px;margin:12px 0 4px}
+.status.go{color:var(--acc)}.status.stay{color:var(--nrm)}
+.ctl label{display:flex;justify-content:space-between;font-weight:500;margin-top:12px}
+.ctl output{font-weight:700}
+.ctl input[type=range]{width:100%;height:32px;accent-color:var(--acc)}
+.read{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;margin-top:14px;font-size:15.5px;border-top:1px solid var(--line);padding-top:12px}
+.read b{text-align:right;font-variant-numeric:tabular-nums}
+.key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--mute);margin-top:8px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.presets button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:99px;padding:8px 12px;min-height:40px;cursor:pointer;font-size:14.5px}
+.presets button:hover{border-color:var(--acc)}
+</style>
+<section id="lab">
+  <div class="wrap lab">
+    <div class="card">
+      <svg id="sim" role="img" aria-label="Free-body diagram of a block being pushed across a floor"></svg>
+      <div id="status" class="status"></div>
+      <div id="why" style="color:var(--mute);font-size:15.5px"></div>
+      <div class="key"><span><i style="background:var(--app)"></i>Your push</span><span><i style="background:var(--fric)"></i>Friction</span><span><i style="background:var(--wt)"></i>Weight (gravity)</span><span><i style="background:var(--nrm)"></i>Normal force</span></div>
+    </div>
+    <div class="card ctl">
+      <h3>Force lab</h3>
+      <label for="m">Mass <output id="mo"></output></label><input id="m" type="range" min="1" max="50" step="1" value="10">
+      <label for="f">Push <output id="fo"></output></label><input id="f" type="range" min="0" max="300" step="1" value="60">
+      <label for="us">Static friction μs <output id="uso"></output></label><input id="us" type="range" min="0" max="1" step="0.05" value="0.5">
+      <label for="uk">Kinetic friction μk <output id="uko"></output></label><input id="uk" type="range" min="0" max="1" step="0.05" value="0.3">
+      <div class="presets"><button data-p="10,30,0.5,0.3">Too weak to budge</button><button data-p="10,60,0.5,0.3">Wood on wood</button><button data-p="10,20,0.1,0.05">Ice rink</button><button data-p="40,150,0.8,0.6">Heavy on rubber</button></div>
+      <div class="read" id="read"></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.law .n{font-family:"Red Hat Display";font-weight:800;font-size:44px;color:var(--acc);line-height:1}
+.eq{font-family:"Red Hat Display";font-weight:700;font-size:22px;background:light-dark(#eef1f8,#152654);border-radius:8px;padding:8px 12px;display:inline-block;margin:4px 0 8px}
+.law p{margin:.4em 0}
+.ex{color:var(--mute);font-size:15.5px}
+</style>
+<section id="laws">
+  <div class="wrap">
+    <h2>Newton's three laws, in plain words</h2>
+    <div class="grid3">
+      <div class="card law"><div class="n">1</div><h3>Inertia</h3><p>An object keeps doing what it's doing — sitting still or moving at a steady speed in a straight line — unless an <b>unbalanced</b> force acts on it.</p><div class="eq">ΣF = 0 → a = 0</div><p class="ex">When the bus brakes, you lurch forward. Nothing pushed you; your body just kept going.</p></div>
+      <div class="card law"><div class="n">2</div><h3>Force causes acceleration</h3><p>The <b>net</b> force (all forces added, with direction) equals mass times acceleration. More force → more acceleration. More mass → less.</p><div class="eq">ΣF = m·a</div><p class="ex">Units: 1 newton (N) = 1 kg·m/s². Push 10 N on a 2 kg cart with no friction: a = 5 m/s².</p></div>
+      <div class="card law"><div class="n">3</div><h3>Forces come in pairs</h3><p>If A pushes on B, B pushes back on A with an equal force in the opposite direction. The two forces act on <b>different</b> objects, so they never cancel each other.</p><div class="eq">F(A on B) = −F(B on A)</div><p class="ex">Your feet push back on the ground; the ground pushes you forward. That's how walking works.</p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+#friction{background:var(--panel);border-block:1px solid var(--line)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:8px}
+.bars{margin-top:18px}
+.bar{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:10px;align-items:center;margin:8px 0;font-size:15px}
+.bar span{display:block;height:26px;border-radius:5px;background:var(--acc);color:#fff;font-weight:700;font-size:13.5px;padding:3px 8px;white-space:nowrap}
+.trap{border-left:4px solid var(--acc);padding:4px 0 4px 14px;margin:14px 0}
+</style>
+<section id="friction">
+  <div class="wrap">
+    <h2>Friction: the force that resists sliding</h2>
+    <p style="max-width:70ch">Friction acts along the surface, opposite to the direction the object moves (or is trying to move). How strong it is depends on two things: how grippy the surfaces are (the coefficient, μ) and how hard they're pressed together (the normal force, N).</p>
+    <div class="two">
+      <div class="card"><h3>Static friction — not moving yet</h3><div class="eq">f<sub>s</sub> ≤ μ<sub>s</sub>·N</div><p>It matches your push exactly, up to a limit. Push 20 N on a box that can resist 49 N: friction is 20 N, not 49 N. The box only moves once your push beats μ<sub>s</sub>·N.</p></div>
+      <div class="card"><h3>Kinetic friction — already sliding</h3><div class="eq">f<sub>k</sub> = μ<sub>k</sub>·N</div><p>Once it slides, friction is a fixed value. μ<sub>k</sub> is usually smaller than μ<sub>s</sub>, which is why a heavy box gets easier to push once it starts moving.</p></div>
+    </div>
+    <div class="trap"><b>Normal force on a flat floor:</b> N = m·g (the floor pushes up exactly as hard as gravity pulls down). On a ramp or with an angled push it changes, so always find N from your diagram.</div>
+    <div class="bars card">
+      <h3>Typical coefficients (approximate)</h3>
+      <div id="mus"></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;counter-reset:s;padding:0;list-style:none;margin:0}
+.steps li{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;counter-increment:s}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--band);color:#fff;font-family:"Red Hat Display";font-weight:800;margin-bottom:8px}
+.worked{margin-top:18px}
+.worked ol{padding-left:1.3em;margin:.4em 0}
+</style>
+<section id="method">
+  <div class="wrap">
+    <h2>The 5-step method for every force problem</h2>
+    <ol class="steps">
+      <li><b>Draw it.</b> Sketch the object as a box and draw every force as an arrow (a free-body diagram).</li>
+      <li><b>Name the forces.</b> Weight (mg) down, normal up, push or pull, friction opposite the motion.</li>
+      <li><b>Pick directions.</b> Choose which way is positive (usually the direction of motion).</li>
+      <li><b>Add them up.</b> Vertical forces usually balance, so N = mg. Horizontal: ΣF = push − friction.</li>
+      <li><b>Solve and check.</b> Use ΣF = m·a. Does the unit and size make sense?</li>
+    </ol>
+    <div class="card worked">
+      <h3>Worked example</h3>
+      <p>A 12 kg box is pushed across the floor with 70 N. μ<sub>s</sub> = 0.4, μ<sub>k</sub> = 0.3. Does it move, and what is its acceleration?</p>
+      <ol>
+        <li>Weight = 12 × 9.8 = <b>117.6 N</b>, so normal force N = 117.6 N.</li>
+        <li>Max static friction = 0.4 × 117.6 = <b>47.0 N</b>. The 70 N push beats it, so <b>it moves</b>.</li>
+        <li>Now kinetic friction applies: 0.3 × 117.6 = <b>35.3 N</b>.</li>
+        <li>Net force = 70 − 35.3 = <b>34.7 N</b>.</li>
+        <li>a = 34.7 ÷ 12 = <b>2.9 m/s²</b> in the direction of the push.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+#practice{background:var(--panel);border-top:1px solid var(--line)}
+.score{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:16px}
+.score .big{font-family:"Red Hat Display";font-weight:800;font-size:30px;color:var(--acc)}
+.meter{flex:1 1 200px;height:12px;border-radius:99px;background:var(--line);overflow:hidden}
+.meter span{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
+.q{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:18px;margin:12px 0}
+.q .tag{font-size:13px;color:var(--mute);font-weight:700}
+.q p{margin:.3em 0 .7em}
+.opts{display:grid;gap:8px}
+.opts button,.btn{text-align:left;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:10px 14px;min-height:44px;cursor:pointer}
+.opts button:hover{border-color:var(--acc)}
+.opts button.right{border-color:var(--ok);background:light-dark(#e6f6ee,#0e3a2b)}
+.opts button.wrong{border-color:var(--bad);background:light-dark(#fde9ef,#3e1022)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row input{width:9em;font-size:16px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);min-height:44px}
+.btn.main{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+.fb{font-weight:700;margin-top:8px}.fb.ok{color:var(--ok)}.fb.no{color:var(--bad)}
+.hint,.sol{margin-top:10px;padding:10px 14px;border-radius:10px;background:light-dark(#eef1f8,#152654);font-size:15.5px}
+.sol ol{margin:.3em 0;padding-left:1.2em}
+.links{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.links button{background:none;border:none;color:var(--app);text-decoration:underline;cursor:pointer;padding:8px 4px;min-height:40px}
+</style>
+<section id="practice">
+  <div class="wrap">
+    <h2>Practice: check your understanding</h2>
+    <p style="color:var(--mute);margin-top:-4px">Try each one before peeking. Numeric answers within about 2% count as correct. Problems get harder as you go.</p>
+    <div class="score"><div class="big" id="sc">0 / 0</div><div class="meter"><span id="bar"></span></div><button class="btn" id="reset">Start over</button></div>
+    <div id="qs"></div>
+    <div id="verdict" class="card" style="margin-top:16px"></div>
+  </div>
+</section>
+
+<script>
+{
+const g=9.8,$=id=>document.getElementById(id);
+const cssv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+/* friction coefficient bars */
+const mus=[["Ice on ice",0.1,0.03],["Wood on wood",0.5,0.3],["Steel on steel",0.74,0.57],["Rubber on dry concrete",1.0,0.8]];
+$('mus').innerHTML='<div class="bar"><div></div><div style="font-size:13.5px;color:var(--mute)">Static μs (top) and kinetic μk (bottom)</div></div>'+mus.map(([n,s,k])=>`<div class="bar"><div>${n}</div><div><span style="width:${Math.max(s*100,12)}%">${s}</span><span style="width:${Math.max(k*100,12)}%;opacity:.6;margin-top:4px">${k}</span></div></div>`).join('');
+
+/* simulator */
+const svg=$('sim'),ids=['m','f','us','uk'];
+let st={},x=null,v=0,last=0;
+function read(){
+  let m=+$('m').value,F=+$('f').value,us=+$('us').value,uk=+$('uk').value;
+  if(uk>us){uk=us;$('uk').value=uk}
+  const W=m*g,N=W,fsMax=us*N,moves=F>fsMax;
+  const fr=moves?uk*N:F,net=moves?F-fr:0,a=net/m;
+  st={m,F,us,uk,W,N,fsMax,moves,fr,net,a};
+  $('mo').textContent=m+' kg';$('fo').textContent=F+' N';$('uso').textContent=us.toFixed(2);$('uko').textContent=uk.toFixed(2);
+  const r=(n,d=1)=>n.toFixed(d);
+  $('read').innerHTML=[['Weight  (m·g)',r(W)+' N'],['Normal force N',r(N)+' N'],['Max static friction (μs·N)',r(fsMax)+' N'],['Friction right now',r(fr)+' N'],['Net force',r(net)+' N'],['Acceleration',r(a,2)+' m/s²']].map(([k,v])=>`<span>${k}</span><b>${v}</b>`).join('');
+  const s=$('status');
+  if(F===0){s.textContent='No push, no friction';s.className='status stay';$('why').textContent='With nothing trying to slide it, friction is zero. Weight and normal force balance, so it sits still (Newton\'s 1st law).'}
+  else if(!moves){s.textContent='It stays put';s.className='status stay';$('why').textContent=`Your ${F} N push is less than the ${r(fsMax)} N static friction can hold, so friction matches it exactly: net force 0, acceleration 0.`}
+  else{s.textContent=`It slides: a = ${r(a,2)} m/s²`;s.className='status go';$('why').textContent=`Your ${F} N push beats the ${r(fsMax)} N limit. Now kinetic friction (${r(fr)} N) resists, leaving ${r(net)} N of net force. ${r(net)} ÷ ${m} kg = ${r(a,2)} m/s².`}
+  if(!moves){v=0;x=null}
+  try{localStorage.setItem('ff-lab',JSON.stringify(ids.map(i=>$(i).value)))}catch(e){}
+}
+function arrow(x1,y1,x2,y2,c,t,tx,ty,anchor){
+  const len=Math.hypot(x2-x1,y2-y1);if(len<3)return '';
+  const ux=(x2-x1)/len,uy=(y2-y1)/len,h=11,w=6;
+  const bx=x2-ux*h,by=y2-uy*h;
+  return `<line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" stroke="${c}" stroke-width="5" stroke-linecap="round"/><polygon points="${x2},${y2} ${bx-uy*w},${by+ux*w} ${bx+uy*w},${by-ux*w}" fill="${c}"/><text x="${tx}" y="${ty}" fill="${c}" font-size="13.5" font-weight="700" text-anchor="${anchor}" font-family="Red Hat Text">${t}</text>`;
+}
+function draw(){
+  const W=svg.clientWidth,H=300,gy=190,bw=86,bh=56;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  if(x===null)x=W/2;
+  const cx=x,cy=gy-bh/2;
+  const mx=Math.max(st.W,st.F,1),k=Math.min(110,(W/2-70))/mx;
+  const ink=cssv('--ink'),mute=cssv('--mute'),line=cssv('--line');
+  let o=`<rect x="0" y="${gy}" width="${W}" height="${H-gy}" fill="${line}" opacity=".55"/>`;
+  for(let i=-1;i<W/24+1;i++)o+=`<line x1="${i*24}" y1="${gy+14}" x2="${i*24+12}" y2="${gy+2}" stroke="${mute}" opacity=".35"/>`;
+  o+=`<rect x="${cx-bw/2}" y="${gy-bh}" width="${bw}" height="${bh}" rx="6" fill="${cssv('--band')}"/><text x="${cx}" y="${cy+5}" fill="#fff" text-anchor="middle" font-size="15" font-weight="700" font-family="Red Hat Display">${st.m} kg</text>`;
+  const L=n=>Math.max(n*k,0);
+  o+=arrow(cx,cy-bh/2,cx,cy-bh/2-L(st.N),cssv('--nrm'),'N = '+st.N.toFixed(0)+' N',cx+10,cy-bh/2-L(st.N)+12,'start');
+  o+=arrow(cx,cy,cx,cy+L(st.W),cssv('--wt'),'mg = '+st.W.toFixed(0)+' N',cx+10,Math.min(cy+L(st.W),H-6),'start');
+  o+=arrow(cx+bw/2,cy,cx+bw/2+L(st.F),cy,cssv('--app'),'Push '+st.F+' N',cx+bw/2+6,cy-10,'start');
+  o+=arrow(cx-bw/2,gy-6,cx-bw/2-L(st.fr),gy-6,cssv('--fric'),'f = '+st.fr.toFixed(0)+' N',cx-bw/2-6,gy-14,'end');
+  if(st.moves)o+=`<text x="12" y="24" fill="${ink}" font-size="14" font-family="Red Hat Text">speed ${(v).toFixed(1)} m/s</text>`;
+  svg.innerHTML=o;
+}
+function tick(t){
+  const dt=Math.min((t-last)/1000,0.05);last=t;
+  if(st.moves&&x!==null){
+    v+=st.a*dt;x+=v*dt*30;
+    if(x>svg.clientWidth+60){x=-60;v=0}
+  }
+  draw();requestAnimationFrame(tick);
+}
+try{const s=JSON.parse(localStorage.getItem('ff-lab'));if(s)ids.forEach((i,n)=>$(i).value=s[n])}catch(e){}
+ids.forEach(i=>$(i).addEventListener('input',read));
+document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{b.dataset.p.split(',').forEach((val,n)=>$(ids[n]).value=val);x=null;v=0;read()}));
+read();
+const ro=new ResizeObserver(()=>{x=null;draw()});ro.observe(svg);
+requestAnimationFrame(t=>{last=t;tick(t)});
+
+/* practice */
+const Q=[
+ {t:'1st law',type:'mc',q:'A book sits at rest on a table. What is the net force on the book?',o:['Zero','Equal to its weight, downward','Equal to its weight, upward','It depends on the table'],a:0,
+  h:'If it isn\'t accelerating, what does Newton\'s 1st law say about the forces?',
+  s:['The book isn\'t accelerating (a = 0).','By ΣF = m·a, the net force must be 0.','Gravity pulls down and the table\'s normal force pushes up by the same amount.']},
+ {t:'1st law',type:'mc',q:'You\'re standing on a bus that suddenly brakes. You lurch forward. Why?',o:['The brakes push you forward','Your body tends to keep moving at the bus\'s old speed','Friction from the floor pushes you forward','Air in the bus pushes you'],a:1,
+  h:'Is there actually a forward force on you, or is something else going on?',
+  s:['No forward force acts on you.','The bus slows down, but your body keeps going at the old speed (inertia) until the floor or a handrail stops you.']},
+ {t:'2nd law',type:'num',q:'A net force of 12 N acts on a 3 kg cart. What is its acceleration?',u:'m/s²',a:4,
+  h:'Rearrange ΣF = m·a to get a = ΣF ÷ m.',
+  s:['a = ΣF ÷ m','a = 12 ÷ 3 = 4 m/s²']},
+ {t:'Normal force',type:'num',q:'A 5 kg box rests on a flat floor. What is the normal force on it?',u:'N',a:49,
+  h:'On a flat floor with no other vertical forces, the floor pushes up as hard as gravity pulls down.',
+  s:['Weight = m·g = 5 × 9.8 = 49 N','Vertical forces balance, so N = 49 N.']},
+ {t:'3rd law',type:'mc',q:'A truck and a small car collide head-on. Which experiences the larger force?',o:['The truck','The car','Both feel exactly the same size force','Whichever was moving faster'],a:2,
+  h:'Newton\'s 3rd law: forces come in equal and opposite pairs.',
+  s:['The truck pushes on the car and the car pushes on the truck with equal-sized forces.','The car is damaged more because it has less mass, so the same force gives it a much bigger acceleration (a = F ÷ m).']},
+ {t:'Kinetic friction',type:'num',q:'A 10 kg crate slides across the floor. μk = 0.3. What is the friction force on it?',u:'N',a:29.4,
+  h:'First find the normal force, then use f = μk·N.',
+  s:['N = m·g = 10 × 9.8 = 98 N','f = μk·N = 0.3 × 98 = 29.4 N']},
+ {t:'Static friction',type:'mc',q:'A 20 kg box sits on the floor (μs = 0.5). You push it with 80 N. What happens?',o:['It slides, because 80 N is a big push','It stays put, and friction on it is 80 N','It stays put, and friction on it is 98 N','It slides at constant speed'],a:1,
+  h:'Compare your push with the maximum static friction μs·N. If it doesn\'t move, how big must friction be?',
+  s:['N = 20 × 9.8 = 196 N','Max static friction = 0.5 × 196 = 98 N','80 N < 98 N, so it doesn\'t move.','Static friction only has to match the push: 80 N, not the 98 N maximum. (A common trap!)']},
+ {t:'Friction + 2nd law',type:'num',q:'An 8 kg box is pushed with 50 N across a floor with μk = 0.25. What is its acceleration?',u:'m/s²',a:3.8,
+  h:'Find kinetic friction, subtract it from the push to get net force, then divide by mass.',
+  s:['N = 8 × 9.8 = 78.4 N','f = 0.25 × 78.4 = 19.6 N','Net = 50 − 19.6 = 30.4 N','a = 30.4 ÷ 8 = 3.8 m/s²']},
+ {t:'Constant speed',type:'num',q:'A 15 kg sled is pulled across snow at a constant speed with a horizontal 44.1 N rope. What is μk?',u:'',a:0.3,
+  h:'Constant speed means a = 0. What does that tell you about friction compared with the pull?',
+  s:['Constant speed → a = 0 → net force = 0, so friction = 44.1 N.','N = 15 × 9.8 = 147 N','μk = f ÷ N = 44.1 ÷ 147 = 0.30']},
+ {t:'Slowing down',type:'num',q:'A hockey puck slides on ice with no push (μk = 0.1). How fast does it slow down? Give the size of the deceleration.',u:'m/s²',a:0.98,
+  h:'The only horizontal force is friction. Write μk·m·g = m·a. What happens to the mass?',
+  s:['Friction is the only horizontal force: f = μk·m·g','ΣF = m·a → μk·m·g = m·a','The mass cancels: a = μk·g = 0.1 × 9.8 = 0.98 m/s²','Notice you didn\'t need the puck\'s mass at all.']},
+ {t:'Challenge',type:'num',q:'A 6 kg block is pushed with 30 N and accelerates at 2 m/s². What is μk between the block and the floor? (Round to 2 decimals.)',u:'',a:0.31,
+  h:'Work backwards: ΣF = m·a gives the net force. The difference between the push and the net force is friction.',
+  s:['Net force = m·a = 6 × 2 = 12 N','Friction = push − net = 30 − 12 = 18 N','N = 6 × 9.8 = 58.8 N','μk = 18 ÷ 58.8 ≈ 0.31']},
+ {t:'Challenge',type:'mc',q:'You double the mass of a sliding box but keep pushing with the same force. μk stays the same. What happens to the friction force?',o:['It stays the same','It doubles','It halves','It drops to zero'],a:1,
+  h:'Friction = μk·N, and N = m·g on a flat floor.',
+  s:['Doubling m doubles N = m·g.','f = μk·N, so friction doubles too.','With the same push, the net force and acceleration both go down.']}
+];
+let res={};
+try{res=JSON.parse(localStorage.getItem('ff-res'))||{}}catch(e){}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function render(){
+  $('qs').innerHTML=Q.map((q,i)=>`<div class="q" id="q${i}"><div class="tag">Problem ${i+1} · ${q.t}</div><p>${q.q}</p>${q.type==='mc'?`<div class="opts">${q.o.map((o,j)=>`<button data-q="${i}" data-o="${j}">${o}</button>`).join('')}</div>`:`<div class="row"><input id="in${i}" inputmode="decimal" aria-label="Answer for problem ${i+1}" placeholder="Answer"><span>${q.u}</span><button class="btn main" data-chk="${i}">Check</button></div>`}<div class="fb" id="fb${i}" aria-live="polite"></div><div class="links"><button data-h="${i}">Show hint</button><button data-s="${i}">Show solution</button></div><div id="hx${i}"></div></div>`).join('');
+  Object.entries(res).forEach(([i,r])=>mark(+i,r.ok,r.val,true));
+  score();
+}
+function mark(i,ok,val,restore){
+  const q=Q[i],fb=$('fb'+i);
+  if(q.type==='mc'){
+    document.querySelectorAll(`[data-q="${i}"]`).forEach(b=>{b.classList.remove('right','wrong');if(+b.dataset.o===q.a&&ok)b.classList.add('right');if(+b.dataset.o===+val&&!ok)b.classList.add('wrong')});
+  }else if(restore){$('in'+i).value=val}
+  fb.className='fb '+(ok?'ok':'no');
+  fb.textContent=ok?'Correct!':'Not quite. Try again, or open the hint.';
+}
+function score(){
+  const n=Object.keys(res).length,c=Object.values(res).filter(r=>r.ok).length;
+  $('sc').textContent=`${c} / ${Q.length}`;$('bar').style.width=(c/Q.length*100)+'%';
+  const v=$('verdict');
+  if(c===Q.length){v.innerHTML='<h3>All correct — nicely done.</h3>Try changing the lab sliders to predict the answer before you look at the readout.'}
+  else if(n===0){v.innerHTML='<h3>How to read the score</h3>Problems 1–5 check the ideas, 6–10 the math, 11–12 the trickier reasoning. Whatever section trips him up is where to spend the next study session.'}
+  else{const miss=Q.map((q,i)=>res[i]&&!res[i].ok?q.t:null).filter(Boolean);v.innerHTML=`<h3>${c} correct so far</h3>${miss.length?'Worth another look: '+[...new Set(miss)].map(esc).join(', ')+'. Open the solution and redo it without looking.':'Keep going with the remaining problems.'}`}
+  try{localStorage.setItem('ff-res',JSON.stringify(res))}catch(e){}
+}
+$('qs').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const d=b.dataset;
+  if(d.q!==undefined){const i=+d.q,ok=+d.o===Q[i].a;if(!res[i]||!res[i].ok)res[i]={ok,val:d.o};mark(i,ok,d.o);score()}
+  if(d.chk!==undefined){const i=+d.chk,raw=$('in'+i).value.replace(',','.'),val=parseFloat(raw);
+    if(isNaN(val)){$('fb'+i).className='fb no';$('fb'+i).textContent='Type a number first.';return}
+    const ok=Math.abs(val-Q[i].a)<=Math.abs(Q[i].a)*0.02+1e-9;if(!res[i]||!res[i].ok)res[i]={ok,val:raw};mark(i,ok,raw);score()}
+  if(d.h!==undefined){const i=+d.h;$('hx'+i).innerHTML=`<div class="hint"><b>Hint:</b> ${Q[i].h}</div>`}
+  if(d.s!==undefined){const i=+d.s,q=Q[i];$('hx'+i).innerHTML=`<div class="sol"><b>Solution${q.type==='mc'?': '+q.o[q.a]:': '+q.a+' '+q.u}</b><ol>${q.s.map(s=>`<li>${s}</li>`).join('')}</ol></div>`}
+});
+$('qs').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id.startsWith('in')){const i=e.target.id.slice(2);document.querySelector(`[data-chk="${i}"]`).click()}});
+$('reset').addEventListener('click',()=>{res={};render();$('verdict').scrollIntoView({block:'nearest'})});
+render();
+}
+</script>
+</body>
+</html>

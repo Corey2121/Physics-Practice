@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Physics unit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="crumb" href="index.html">← Learning plan</a>
+    <div class="kicker" id="kick">Loading…</div>
+    <h1 id="title"></h1>
+    <p id="big"></p>
+    <nav class="scroll" id="toc" aria-label="Lessons"></nav>
+  </div>
+</header>
+<main class="wrap" id="lessons"></main>
+<section id="test">
+  <div class="wrap">
+    <h2>Practice test</h2>
+    <p class="mute" style="margin-top:-4px">Answer each question before opening the hint. Numbers within about 2% count as correct. For very big or small numbers, type them like 6.0e24.</p>
+    <div class="score"><div class="big" id="sc">0 / 0</div><div class="meter"><span id="bar"></span></div><button class="btn" id="reset">Start over</button></div>
+    <div id="qs"></div>
+    <div id="verdict" class="card" style="margin-top:16px"></div>
+  </div>
+</section>
+<nav class="wrap pager" id="pager" aria-label="Other units"></nav>
+
+<script src="data/u0.js"></script><script src="data/u1.js"></script><script src="data/u2.js"></script><script src="data/u3.js"></script><script src="data/u4.js"></script><script src="data/u5.js"></script><script src="data/u6.js"></script><script src="data/u7.js"></script><script src="data/u8.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const n=Math.max(0,Math.min(8,parseInt(new URLSearchParams(location.search).get('u'))||0));
+const U=window.UNITS[n];
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const kDone='pp-u'+n+'-done',kRes='pp-u'+n+'-res';
+let done=store.get(kDone,[]),res=store.get(kRes,{});
+
+document.title=`Unit ${n}: ${U.title}`;
+$('kick').textContent='Unit '+n;
+$('title').textContent=U.title;
+$('big').innerHTML=U.big;
+$('toc').innerHTML=U.lessons.map((l,i)=>`<a class="pill" href="#l${i}">${i+1}. ${l.t}</a>`).join('')+'<a class="pill" href="#test">Practice test</a>';
+
+$('lessons').innerHTML=U.lessons.map((l,i)=>`
+<article class="lesson" id="l${i}">
+  <div class="ln">Lesson ${i+1}</div>
+  <h2>${l.t}</h2>
+  ${l.plain.map(p=>`<p>${p}</p>`).join('')}
+  ${l.pic?`<div class="box pic"><h4>Picture it</h4>${l.pic}</div>`:''}
+  ${l.eq&&l.eq.length?`<div class="eqs">${l.eq.map(([e,d])=>`<div class="eq"><b>${e}</b><span>${d}</span></div>`).join('')}</div>`:''}
+  ${l.trap&&l.trap.length?`<div class="box trap"><h4>Watch out</h4><ul>${l.trap.map(t=>`<li>${t}</li>`).join('')}</ul></div>`:''}
+  ${l.ex?`<div class="box ex"><h4>Worked example</h4><p>${l.ex.q}</p><ol>${l.ex.s.map(s=>`<li>${s}</li>`).join('')}</ol></div>`:''}
+  ${l.link?`<a class="extra" href="${l.link[0]}">${l.link[1]}</a>`:''}
+  <label class="got"><input type="checkbox" data-l="${i}" ${done.includes(i)?'checked':''}> I can explain this to someone else</label>
+</article>`).join('');
+
+$('lessons').addEventListener('change',e=>{
+  const i=+e.target.dataset.l;
+  done=e.target.checked?[...new Set([...done,i])]:done.filter(x=>x!==i);
+  store.set(kDone,done);
+});
+
+const Q=U.test;
+function renderQs(){
+  $('qs').innerHTML=Q.map((q,i)=>`<div class="q" id="q${i}"><div class="qt">Question ${i+1} · Lesson ${q.l+1}: ${U.lessons[q.l].t}</div><p>${q.q}</p>${q.type==='mc'?`<div class="opts">${q.o.map((o,j)=>`<button data-q="${i}" data-o="${j}">${o}</button>`).join('')}</div>`:`<div class="row"><input id="in${i}" inputmode="decimal" aria-label="Answer for question ${i+1}" placeholder="Answer"><span>${q.u||''}</span><button class="btn main" data-chk="${i}">Check</button></div>`}<div class="fb" id="fb${i}" aria-live="polite"></div><div class="links"><button data-h="${i}">Show hint</button><button data-s="${i}">Show solution</button></div><div id="hx${i}"></div></div>`).join('');
+  Object.entries(res).forEach(([i,r])=>{if(Q[i])mark(+i,r.ok,r.val,true)});
+  score();
+}
+function mark(i,ok,val,restore){
+  const q=Q[i],fb=$('fb'+i);
+  if(q.type==='mc'){document.querySelectorAll(`[data-q="${i}"]`).forEach(b=>{b.classList.remove('right','wrong');if(+b.dataset.o===q.a&&ok)b.classList.add('right');if(+b.dataset.o===+val&&!ok)b.classList.add('wrong')})}
+  else if(restore){$('in'+i).value=val}
+  fb.className='fb '+(ok?'ok':'no');
+  fb.textContent=ok?'Correct!':'Not quite. Try again, or open the hint.';
+}
+function score(){
+  const tried=Object.keys(res).length,c=Object.values(res).filter(r=>r.ok).length;
+  $('sc').textContent=`${c} / ${Q.length}`;$('bar').style.width=(c/Q.length*100)+'%';
+  const v=$('verdict');
+  const miss=[...new Set(Object.entries(res).filter(([i,r])=>!r.ok&&Q[i]).map(([i])=>Q[i].l))].sort();
+  if(c===Q.length)v.innerHTML='<h3>Every question correct</h3>This unit is in good shape. Come back in a week and retake it from scratch to make it stick.';
+  else if(tried===0)v.innerHTML='<h3>How to use this test</h3>Each question is tagged with the lesson it checks. After you finish, this box lists the lessons to go back to.';
+  else v.innerHTML=`<h3>${c} of ${Q.length} correct so far</h3>`+(miss.length?'Go back to: '+miss.map(l=>`<a href="#l${l}">Lesson ${l+1}, ${U.lessons[l].t}</a>`).join(' · ')+'. Reread it, then redo the missed question without the solution.':'Keep going with the remaining questions.');
+  store.set(kRes,res);
+}
+$('qs').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.q!==undefined){const i=+d.q,ok=+d.o===Q[i].a;if(!res[i]||!res[i].ok)res[i]={ok,val:d.o};mark(i,ok,d.o);score()}
+  if(d.chk!==undefined){const i=+d.chk,raw=$('in'+i).value.trim().replace(/,/g,'').replace(/×\s*10\^?/,'e').replace(/x10\^?/i,'e'),val=parseFloat(raw);
+    if(isNaN(val)){$('fb'+i).className='fb no';$('fb'+i).textContent='Type a number first.';return}
+    const ok=Math.abs(val-Q[i].a)<=Math.abs(Q[i].a)*0.02+1e-12;if(!res[i]||!res[i].ok)res[i]={ok,val:$('in'+i).value};mark(i,ok,$('in'+i).value);score()}
+  if(d.h!==undefined){const i=+d.h;$('hx'+i).innerHTML=`<div class="hint"><b>Hint:</b> ${Q[i].h}</div>`}
+  if(d.s!==undefined){const i=+d.s,q=Q[i];$('hx'+i).innerHTML=`<div class="sol"><b>Answer: ${q.type==='mc'?q.o[q.a]:(q.show||q.a)+' '+(q.u||'')}</b><ol>${q.s.map(s=>`<li>${s}</li>`).join('')}</ol></div>`}
+});
+$('qs').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id.startsWith('in'))document.querySelector(`[data-chk="${e.target.id.slice(2)}"]`).click()});
+$('reset').addEventListener('click',()=>{res={};renderQs()});
+renderQs();
+
+const P=window.UNITS[n-1],N=window.UNITS[n+1];
+$('pager').innerHTML=(P?`<a href="unit.html?u=${n-1}"><small>← Previous</small>Unit ${n-1}: ${P.title}</a>`:'<span></span>')+(N?`<a href="unit.html?u=${n+1}" style="text-align:right"><small>Next →</small>Unit ${n+1}: ${N.title}</a>`:'');
+if(location.hash){const t=document.querySelector(location.hash);if(t)t.scrollIntoView()}
+}
+</script>
+</body>
+</html>
